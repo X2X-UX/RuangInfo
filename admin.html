@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f7f3" />
+    <meta name="description" content="Kelola artikel RuangInfo dari editor lokal." />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://beqibcclmeeosbszedtq.supabase.co; connect-src 'self' https://beqibcclmeeosbszedtq.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'; worker-src 'self'" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>Editor Artikel — RuangInfo</title>
+    <script src="articles.js" defer></script>
+    <script src="sources.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="auth-ui.js" defer></script>
+    <script src="admin.js" defer></script>
+    <script src="pwa.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><span class="brand-mark"><span></span><span></span><span></span></span><span>ruang<span class="brand-accent">info</span></span><span class="brand-dot">.</span></a><div class="admin-header-label">EDITOR ARTIKEL</div><button class="icon-button account-toggle" id="accountToggle" aria-label="Masuk atau kelola akun" title="Akun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.7-3.4 3.3-5.2 7.5-5.2s6.8 1.8 7.5 5.2"></path></svg></button><a class="text-link" href="index.html">← Lihat website</a></div></header>
+    <main class="admin-wrap">
+      <div class="admin-intro"><div><span class="section-kicker">PENGELOLAAN KONTEN</span><h1>Editor artikel<span class="heading-period">.</span></h1><p>Tambah, ubah, dan siapkan artikel untuk RuangInfo.</p></div><div class="editor-local-note"><span>ⓘ</span><p id="editorScopeNote">Editor lokal: perubahan tersimpan di browser ini saja. Hubungkan Supabase dan masuk sebagai admin untuk mengelola konten bersama.</p></div></div>
+      <div class="admin-toolbar"><div class="admin-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg><input id="articleSearch" type="search" placeholder="Cari artikel" /></div><div class="toolbar-actions"><button class="button button-secondary" id="exportArticles">Ekspor JSON ↓</button><label class="button button-secondary import-button" for="importFile">Impor JSON ↑</label><input id="importFile" type="file" accept="application/json,.json" hidden /><button class="button button-secondary" id="resetArticles">Pulihkan contoh</button><button class="button button-primary" id="newArticle">+ Artikel baru</button></div></div>
+      <div class="admin-layout"><aside class="admin-list-panel"><div class="admin-list-heading"><h2>Artikel</h2><span id="articleCount">0</span></div><div class="admin-article-list" id="adminArticleList"></div></aside>
+        <section class="editor-panel"><div class="editor-panel-heading"><div><span class="sidebar-kicker" id="formMode">ARTIKEL BARU</span><h2 id="editorTitle">Tulis artikel</h2></div><button class="delete-button" id="deleteArticle" hidden>Hapus artikel</button></div><form id="articleForm">
+          <div class="form-grid"><label class="form-field form-wide">Judul artikel<input id="fieldTitle" required maxlength="120" placeholder="Tulis judul yang jelas" /></label><label class="form-field">ID unik / slug<input id="fieldId" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="judul-artikel" /><small>Dipakai pada tautan artikel.</small></label><label class="form-field">Kategori<select id="fieldCategory"><option>Teknologi</option><option>Bisnis</option><option>Pendidikan</option><option>Sains</option><option>Gaya Hidup</option></select></label><label class="form-field">Penulis<input id="fieldAuthor" required placeholder="Nama penulis" /></label><label class="form-field">Waktu baca (menit)<input id="fieldMinutes" type="number" min="1" max="60" value="5" required /></label><label class="form-field">Ilustrasi cadangan<select id="fieldCover"><option value="tech">Teknologi</option><option value="business">Bisnis</option><option value="education">Pendidikan</option><option value="science">Sains</option><option value="lifestyle">Gaya hidup</option><option value="environment">Lingkungan</option><option value="culture">Budaya</option></select><small>Dipakai jika foto sampul tidak dipilih.</small></label><label class="form-field">Status artikel<select id="fieldPublished"><option value="true">Terbit</option><option value="false">Draf</option></select><small>Draf hanya terlihat oleh editor.</small></label><div class="form-field form-wide cover-upload-field"><label for="fieldCoverImage">Foto sampul</label><input id="fieldCoverImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-describedby="coverUploadHelp" /><small id="coverUploadHelp">JPEG, PNG, WebP, atau AVIF. Maksimal 5 MB. Jalankan migrasi foto sampul di folder supabase dan masuk sebagai admin.</small><div class="cover-upload-preview" id="coverUploadPreview" hidden><img id="coverUploadImage" alt="Pratinjau foto sampul" /><button class="button button-secondary" id="removeCoverImage" type="button">Hapus foto</button></div><p class="cover-upload-status" id="coverUploadStatus" role="status" aria-live="polite"></p></div><label class="form-field form-wide">Ringkasan singkat<textarea id="fieldExcerpt" rows="2" maxlength="220" required placeholder="Ringkasan untuk kartu artikel"></textarea></label><label class="form-field form-wide">Pembuka artikel<textarea id="fieldDeck" rows="3" required placeholder="Satu atau dua kalimat untuk membuka artikel"></textarea></label><label class="form-field form-wide">Isi artikel<textarea id="fieldBody" rows="12" required placeholder="Tulis isi artikel. Pisahkan paragraf dengan satu baris kosong. Gunakan ## Judul bagian untuk subjudul."></textarea><small>Pisahkan paragraf dengan satu baris kosong. Tulis <b>## Judul bagian</b> untuk menambahkan subjudul dan daftar isi.</small></label><label class="form-field form-wide">Sumber bacaan<textarea id="fieldSources" rows="4" placeholder="Satu sumber per baris: Judul sumber | https://contoh.com/halaman"></textarea><small>Gunakan tautan HTTPS agar referensi dapat dibuka dengan aman.</small></label></div>
+          <div class="form-actions"><button class="button button-secondary" type="button" id="previewArticle">Pratinjau</button><button class="button button-primary" type="submit" id="saveArticle">Simpan artikel</button></div>
+        </form></section>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-bottom wrap"><span>Editor RuangInfo · Penyimpanan browser</span><a href="index.html">Kembali ke website</a></div></footer>
+    <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+    <dialog class="preview-dialog" id="previewDialog"><button class="icon-button preview-close" id="closePreview" aria-label="Tutup pratinjau">×</button><div id="previewContent"></div></dialog>
+  </body>
+</html>

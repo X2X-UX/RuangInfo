@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f7f3" />
+    <meta name="description" content="Baca wawasan dan informasi pilihan dari RuangInfo." />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://beqibcclmeeosbszedtq.supabase.co; connect-src 'self' https://beqibcclmeeosbszedtq.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'; worker-src 'self'" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="article-page.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>Artikel — RuangInfo</title>
+    <script src="articles.js" defer></script>
+    <script src="sources.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="auth-ui.js" defer></script>
+    <script src="article-page.js" defer></script>
+    <script src="pwa.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#articleContent">Lewati ke artikel</a>
+    <header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="RuangInfo, beranda"><span class="brand-mark"><span></span><span></span><span></span></span><span>ruang<span class="brand-accent">info</span></span><span class="brand-dot">.</span></a><nav class="detail-nav"><a href="index.html#artikel">Jelajahi artikel</a><a href="admin.html">Editor</a></nav><button class="icon-button account-toggle" id="accountToggle" aria-label="Masuk atau kelola akun" title="Akun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.7-3.4 3.3-5.2 7.5-5.2s6.8 1.8 7.5 5.2"></path></svg></button><button class="icon-button theme-toggle" id="detailThemeToggle" aria-label="Ganti tema"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg></button></div></header>
+    <main class="detail-wrap" id="articleContent">
+      <div class="detail-breadcrumb"><a href="index.html">Beranda</a><span>/</span><a href="index.html#artikel">Artikel</a><span>/</span><span id="breadcrumbTitle">Memuat artikel</span></div>
+      <article class="detail-article" id="detailArticle" hidden>
+        <div class="detail-heading"><div class="detail-meta" id="detailMeta"></div><h1 id="detailTitle"></h1><p class="detail-deck" id="detailDeck"></p><div class="detail-byline" id="detailByline"></div></div>
+        <div class="detail-cover" id="detailCover"></div>
+        <div class="detail-columns"><div><div class="detail-body" id="detailBody"></div><section class="sources-section" id="sourcesSection"><h2>Sumber bacaan</h2><p>Referensi untuk menelusuri topik lebih lanjut.</p><ol id="sourceList"></ol></section><section class="related-section"><div class="related-header"><div><span class="section-kicker">LANJUTKAN MEMBACA</span><h2>Topik terkait<span class="heading-period">.</span></h2></div><a href="index.html#artikel" class="text-link">Semua artikel →</a></div><div class="related-grid" id="relatedGrid"></div></section></div><aside class="detail-aside"><div class="toc-card"><span class="sidebar-kicker">DALAM ARTIKEL INI</span><h2>Daftar isi</h2><nav id="tableOfContents" aria-label="Daftar isi artikel"></nav></div><div class="detail-tools"><button class="button button-secondary" id="detailSave">Simpan artikel</button><button class="button button-secondary" id="detailShare">Bagikan artikel ↗</button><a class="text-link" href="index.html">← Kembali ke semua artikel</a></div></aside></div>
+      </article>
+      <section class="detail-not-found" id="detailNotFound" hidden><span class="empty-icon">⌕</span><h1>Artikel tidak ditemukan</h1><p>Artikel mungkin telah dihapus atau tautannya tidak sesuai.</p><a class="button button-primary" href="index.html#artikel">Kembali ke beranda</a></section>
+    </main>
+    <footer class="site-footer"><div class="footer-bottom wrap"><span>© <span id="detailYear"></span> RuangInfo. Semua hak dilindungi.</span><a href="admin.html">Editor artikel</a></div></footer>
+    <div class="toast" id="detailToast" role="status" aria-live="polite"></div>
+  </body>
+</html>

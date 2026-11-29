@@ -31,4 +31,3 @@ Lihat [`supabase/README.md`](supabase/README.md) untuk menerapkan skema, memuat 
 - Bucket sampul dapat dibaca publik untuk menampilkan gambar, sedangkan upload dan perubahan hanya diizinkan untuk admin.
 - `supabase-config.js` hanya berisi publishable key. Secret key hanya digunakan lewat skrip PowerShell lokal dan tidak boleh dimasukkan ke website atau Git.
 - Server preview hanya mendengarkan `127.0.0.1` dan mengirim header keamanan dasar. Gunakan HTTPS saat menerbitkan situs.
-

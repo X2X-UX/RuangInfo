@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f7f3" />
+    <meta name="description" content="RuangInfo menyajikan wawasan pilihan tentang teknologi, bisnis, pendidikan, sains, dan gaya hidup." />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://beqibcclmeeosbszedtq.supabase.co; connect-src 'self' https://beqibcclmeeosbszedtq.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'; worker-src 'self'" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <title>RuangInfo — Wawasan untuk hari ini</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="articles.js" defer></script>
+    <script src="sources.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="auth-ui.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="pwa.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#konten">Lewati ke konten</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#beranda" aria-label="RuangInfo, beranda"><span class="brand-mark"><span></span><span></span><span></span></span><span>ruang<span class="brand-accent">info</span></span><span class="brand-dot">.</span></a>
+        <nav class="main-nav" id="mainNav" aria-label="Navigasi utama">
+          <a class="nav-link active" href="#beranda" data-nav-category="Semua">Beranda</a>
+          <a class="nav-link" href="#artikel" data-nav-category="Teknologi">Teknologi</a>
+          <a class="nav-link" href="#artikel" data-nav-category="Bisnis">Bisnis</a>
+          <a class="nav-link" href="#artikel" data-nav-category="Pendidikan">Pendidikan</a>
+          <a class="nav-link" href="#artikel" data-nav-category="Sains">Sains</a>
+          <a class="nav-link" href="#artikel" data-nav-category="Gaya Hidup">Gaya hidup</a>
+        </nav>
+        <div class="header-actions">
+          <button class="icon-button search-toggle" id="searchToggle" aria-label="Buka pencarian" aria-controls="searchPanel" aria-expanded="false" title="Cari artikel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg></button>
+          <button class="icon-button saved-toggle" id="savedToggle" aria-label="Lihat bacaan tersimpan" title="Bacaan tersimpan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11v16l-5.5-3.8-5.5 3.8z"></path></svg><span class="saved-count" id="savedCount" hidden>0</span></button>
+          <button class="icon-button account-toggle" id="accountToggle" aria-label="Masuk atau kelola akun" title="Akun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.7-3.4 3.3-5.2 7.5-5.2s6.8 1.8 7.5 5.2"></path></svg></button>
+          <button class="icon-button theme-toggle" id="themeToggle" aria-label="Aktifkan tema gelap" title="Ganti tema"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg></button>
+          <button class="install-button" id="installButton" hidden>Pasang</button>
+          <button class="menu-toggle icon-button" id="menuToggle" aria-label="Buka menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+        </div>
+      </div>
+      <div class="search-panel" id="searchPanel" hidden>
+        <label for="searchInput">Cari wawasan</label>
+        <div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg><input id="searchInput" type="search" placeholder="Contoh: kecerdasan buatan" autocomplete="off" /><button id="clearSearch" type="button" aria-label="Hapus pencarian" hidden>×</button></div>
+        <p>Tekan <kbd>Esc</kbd> untuk menutup</p>
+      </div>
+    </header>
+
+    <main id="konten">
+      <section class="hero wrap" id="beranda" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> WAWASAN PILIHAN, SETIAP HARI</div>
+          <h1 id="heroTitle">Pahami dunia.<br /><span>Mulai dari sini.</span></h1>
+          <p>Informasi yang jernih dan relevan untuk membantu kamu melihat hal-hal dengan perspektif baru.</p>
+          <div class="hero-actions"><a href="#artikel" class="button button-primary">Jelajahi artikel <span aria-hidden="true">↗</span></a><span class="hero-note"><span class="mini-avatars" aria-hidden="true"><i>R</i><i>A</i><i>D</i></span> Dibaca oleh 12 ribu+ orang</span></div>
+        </div>
+        <div class="hero-visual" aria-label="Ilustrasi abstrak orang membaca di ruang penuh ide" role="img">
+          <div class="visual-sun"></div><div class="visual-ring ring-one"></div><div class="visual-ring ring-two"></div>
+          <div class="visual-card card-back"><span class="tiny-line"></span><span class="tiny-line short"></span><span class="tiny-block"></span></div>
+          <div class="visual-orbit"><span></span><span></span><span></span></div>
+          <div class="visual-book"><div class="book-page page-left"><i></i><i></i><i></i><b></b></div><div class="book-page page-right"><i></i><i></i><b></b></div></div>
+          <div class="visual-leaf leaf-a"></div><div class="visual-leaf leaf-b"></div><div class="visual-leaf leaf-c"></div>
+          <div class="visual-label"><span class="label-spark">✳</span><span><b>Ide baru,</b><br />setiap bacaan.</span></div>
+        </div>
+        <div class="hero-bottom"><span>INFORMASI YANG MEMBUKA PERSPEKTIF</span><span class="hero-line"></span><span>01 — 05</span></div>
+      </section>
+
+      <section class="content-section wrap" id="artikel" aria-labelledby="sectionTitle">
+        <div class="section-heading">
+          <div><div class="section-kicker">JELAJAHI RUANG INFO</div><h2 id="sectionTitle">Pilihan untukmu<span class="heading-period">.</span></h2><p class="section-description" id="resultDescription">Cerita dan gagasan yang layak mendapat waktumu.</p></div>
+          <div class="sort-wrap"><label for="sortSelect">Urutkan</label><select id="sortSelect"><option value="latest">Terbaru</option><option value="popular">Paling dibaca</option><option value="az">Judul A–Z</option></select></div>
+        </div>
+        <div class="category-row" role="group" aria-label="Filter kategori" id="categoryFilters">
+          <button class="filter-chip selected" data-category="Semua" aria-pressed="true">Semua <span>09</span></button>
+          <button class="filter-chip" data-category="Teknologi" aria-pressed="false">Teknologi</button>
+          <button class="filter-chip" data-category="Bisnis" aria-pressed="false">Bisnis</button>
+          <button class="filter-chip" data-category="Pendidikan" aria-pressed="false">Pendidikan</button>
+          <button class="filter-chip" data-category="Sains" aria-pressed="false">Sains</button>
+          <button class="filter-chip" data-category="Gaya Hidup" aria-pressed="false">Gaya hidup</button>
+        </div>
+        <div class="layout-grid">
+          <div class="article-grid" id="articleGrid" aria-live="polite"></div>
+          <aside class="sidebar" aria-label="Informasi tambahan">
+            <div class="sidebar-card trending-card"><div class="sidebar-title"><span class="sidebar-kicker">YANG LAGI HANGAT</span><span class="trend-mark">↗</span></div><h3>Paling banyak dibaca</h3><ol class="trending-list" id="trendingList"></ol><a href="#artikel" class="text-link" id="allTrending">Lihat semua artikel <span>→</span></a></div>
+            <div class="newsletter-card"><div class="newsletter-art" aria-hidden="true"><span class="mail-back"></span><span class="mail-front">✳</span><span class="mail-spark spark-one">✦</span><span class="mail-spark spark-two">✧</span></div><span class="sidebar-kicker">CATATAN MINGGUAN</span><h3>Wawasan baik,<br />langsung ke inbox.</h3><p>Ringkasan pilihan kami, satu email setiap minggu.</p><form id="newsletterForm" class="newsletter-form"><label class="visually-hidden" for="newsletterEmail">Alamat email</label><input id="newsletterEmail" name="email" type="email" placeholder="Email kamu" required /><button type="submit" aria-label="Berlangganan">→</button></form><div class="newsletter-status" id="newsletterStatus" aria-live="polite">Email dicatat di browser ini; pengiriman email belum aktif.</div></div>
+            <div class="quote-card"><span class="quote-mark">“</span><p>Membaca adalah percakapan dengan orang-orang terbaik dari masa lalu.</p><span class="quote-author">— René Descartes</span></div>
+          </aside>
+        </div>
+        <div class="empty-state" id="emptyState" hidden><div class="empty-icon">⌕</div><h3>Belum ada artikel yang cocok</h3><p>Coba kata kunci atau kategori yang berbeda.</p><button class="button button-secondary" id="resetFilters">Lihat semua artikel</button></div>
+        <button class="load-more" id="loadMore">Muat artikel lainnya <span>↓</span></button>
+      </section>
+      <section class="bottom-cta wrap"><div class="cta-icon">✳</div><div><span class="section-kicker">RASA INGIN TAHU ITU MENULAR</span><h2>Selalu ada hal baru<br />untuk dipahami.</h2></div><a href="#artikel" class="button button-light">Mulai membaca <span>↗</span></a><span class="cta-decoration" aria-hidden="true">✳</span></section>
+    </main>
+
+    <footer class="site-footer"><div class="footer-main wrap"><a class="brand footer-brand" href="#beranda"><span class="brand-mark"><span></span><span></span><span></span></span><span>ruang<span class="brand-accent">info</span></span><span class="brand-dot">.</span></a><p>Ruang untuk memahami lebih banyak.<br />Dibuat dengan rasa ingin tahu di Indonesia.</p><div class="footer-links"><a href="#artikel">Tentang kami</a><a href="#artikel">Kontak</a><a href="#artikel">Kebijakan privasi</a><a href="admin.html">Editor</a></div><div class="footer-social"><a href="#artikel" aria-label="Instagram">ig</a><a href="#artikel" aria-label="LinkedIn">in</a><a href="#artikel" aria-label="X">x</a></div></div><div class="footer-bottom wrap"><span>© <span id="currentYear"></span> RuangInfo. Semua hak dilindungi.</span><span>Dirancang untuk pembaca yang ingin tahu <span class="footer-heart">♥</span></span></div></footer>
+
+    <div class="modal-backdrop" id="articleModal" hidden><article class="article-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close icon-button" id="closeModal" aria-label="Tutup artikel">×</button><div class="modal-cover" id="modalCover"></div><div class="modal-content"><div class="modal-meta" id="modalMeta"></div><h2 id="modalTitle"></h2><p class="modal-deck" id="modalDeck"></p><div class="modal-byline" id="modalByline"></div><div class="modal-body" id="modalBody"></div><div class="modal-actions"><button class="button button-secondary" id="modalSave">Simpan artikel</button><button class="button button-secondary" id="shareArticle">Bagikan ↗</button></div></div></article></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
+
+
+
