@@ -1,5 +1,5 @@
-const CACHE_NAME = "ruanginfo-v4";
-const SHELL_FILES = ["./", "./index.html", "./article.html", "./admin.html", "./styles.css", "./article-page.css", "./admin.css", "./app.js", "./articles.js", "./sources.js", "./article-page.js", "./admin.js", "./supabase-config.js", "./supabase-client.js", "./auth-ui.js", "./pwa.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
+const CACHE_NAME = "ruanginfo-v5";
+const SHELL_FILES = ["./", "./index.html", "./article.html", "./admin.html", "./frame-guard.js", "./styles.css", "./article-page.css", "./admin.css", "./app.js", "./articles.js", "./sources.js", "./article-page.js", "./admin.js", "./supabase-config.js", "./supabase-client.js", "./auth-ui.js", "./pwa.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL_FILES.map(file => new URL(file, self.registration.scope).href))).then(() => self.skipWaiting()));

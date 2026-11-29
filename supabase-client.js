@@ -8,6 +8,18 @@
   const configured = Boolean(window.supabase?.createClient && projectUrlIsValid && typeof config.publishableKey === "string" && config.publishableKey.trim() && !config.publishableKey.includes("YOUR_"));
   const client = configured ? window.supabase.createClient(config.url, config.publishableKey) : null;
 
+  function isSafeCoverUrl(value) {
+    if (!projectUrlIsValid || typeof value !== "string") return false;
+    try {
+      const url = new URL(value);
+      const projectUrl = new URL(config.url);
+      const queryIsSafe = [...url.searchParams.entries()].every(([key, parameter]) => key === "v" && /^\d{1,16}$/.test(parameter));
+      return url.protocol === "https:" && url.origin === projectUrl.origin && !url.username && !url.password
+        && value.length <= 2048 && !url.hash && queryIsSafe
+        && /^\/storage\/v1\/object\/public\/ruanginfo-covers\/[a-z0-9]+(?:-[a-z0-9]+)*\/cover$/.test(url.pathname);
+    } catch { return false; }
+  }
+
   function formatDate(value) {
     if (!value) return "";
     const date = new Date(value);
@@ -128,9 +140,22 @@
   async function uploadCover(articleId, file) {
     if (!client) throw new Error("Supabase belum dikonfigurasi.");
     if (!(await isAdmin())) throw new Error("Masuk dengan akun admin untuk mengunggah sampul.");
+    if (typeof articleId !== "string" || articleId.length > 80 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(articleId)) throw new Error("ID artikel tidak valid untuk nama berkas sampul.");
+    if (!file || typeof file.slice !== "function") throw new Error("Pilih berkas gambar terlebih dahulu.");
     const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
     if (!allowedTypes.has(file.type)) throw new Error("Format sampul harus JPEG, PNG, WebP, atau AVIF.");
-    if (file.size > 5 * 1024 * 1024) throw new Error("Ukuran sampul maksimal 5 MB.");
+    if (!file.size || file.size > 5 * 1024 * 1024) throw new Error("Ukuran sampul harus lebih dari 0 dan maksimal 5 MB.");
+    const signature = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+    const avifBrands = [String.fromCharCode(...signature.slice(8, 12)), String.fromCharCode(...signature.slice(16, 20))];
+    const matchesType = file.type === "image/jpeg"
+      ? signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff
+      : file.type === "image/png"
+        ? [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((byte, index) => signature[index] === byte)
+        : file.type === "image/webp"
+          ? String.fromCharCode(...signature.slice(0, 4)) === "RIFF" && String.fromCharCode(...signature.slice(8, 12)) === "WEBP"
+          : signature.length >= 12 && String.fromCharCode(...signature.slice(4, 8)) === "ftyp"
+            && avifBrands.some(brand => ["avif", "avis"].includes(brand));
+    if (!matchesType) throw new Error("Isi berkas tidak cocok dengan format gambar yang dipilih.");
     const path = `${articleId}/cover`;
     const { error } = await client.storage.from("ruanginfo-covers").upload(path, file, {
       cacheControl: "60",
@@ -158,6 +183,7 @@
   window.RuangInfoCloud = {
     configured,
     client,
+    isSafeCoverUrl,
     getUser,
     listArticles,
     getSavedArticleIds,

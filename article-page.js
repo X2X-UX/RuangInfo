@@ -1,8 +1,14 @@
 const articleStorageKey = "ruanginfo-articles";
 const detailSources = window.RUANGINFO_SOURCES || {};
 const detailCloud = window.RuangInfoCloud;
+const validDetailAvatarColors = new Set(["dcebcf", "f4dfc5", "d6e5f0", "e5ddf1", "f5ded4", "d5ead7", "f1ddca"]);
 let detailArticles = [];
 let activeArticle = null;
+
+function detailAvatarColorClass(value) {
+  const color = String(value || "").replace(/^#/, "").toLowerCase();
+  return `avatar-color-${validDetailAvatarColors.has(color) ? color : "dcebcf"}`;
+}
 
 function loadDetailArticles() {
   try {
@@ -21,7 +27,7 @@ function detailCover(type) {
 function detailCoverMarkup(article) {
   try {
     const url = new URL(article.coverUrl);
-    if (url.protocol === "https:") return `<img class="cover-image" src="${detailEscape(url.href)}" alt="${detailEscape(article.title)}" />`;
+    if (detailCloud?.isSafeCoverUrl(url.href)) return `<img class="cover-image" src="${detailEscape(url.href)}" alt="${detailEscape(article.title)}" />`;
   } catch {}
   return detailCover(article.cover);
 }
@@ -44,8 +50,7 @@ function renderDetail(article) {
   document.querySelector("#detailMeta").textContent = `${article.category} · ${article.minutes} menit baca · ${article.date}`;
   document.querySelector("#detailTitle").textContent = article.title;
   document.querySelector("#detailDeck").textContent = article.deck || article.excerpt;
-  const avatar = /^#[\da-f]{6}$/i.test(article.avatar || "") ? article.avatar : "#dcebcf";
-  document.querySelector("#detailByline").innerHTML = `<span class="author-avatar" style="background:${avatar}">${detailEscape(article.initials || "RI")}</span><span>${detailEscape(article.author || "Tim RuangInfo")}</span>`;
+  document.querySelector("#detailByline").innerHTML = `<span class="author-avatar ${detailAvatarColorClass(article.avatar)}">${detailEscape(article.initials || "RI")}</span><span>${detailEscape(article.author || "Tim RuangInfo")}</span>`;
   document.querySelector("#detailCover").className = "detail-cover";
   document.querySelector("#detailCover").innerHTML = detailCoverMarkup(article);
 
@@ -64,7 +69,7 @@ function renderDetail(article) {
   document.querySelector("#tableOfContents").innerHTML = toc.length ? toc.map(item => `<a href="#${item.id}">${detailEscape(item.title)}</a>`).join("") : '<span class="toc-empty">Bacaan singkat tanpa subbagian.</span>';
 
   const sourceList = document.querySelector("#sourceList");
-  const validSources = (Array.isArray(article.sources) ? article.sources : []).filter(source => { try { return new URL(source.url).protocol === "https:"; } catch { return false; } });
+  const validSources = (Array.isArray(article.sources) ? article.sources : []).filter(source => { try { const url = new URL(source.url); return url.protocol === "https:" && !url.username && !url.password; } catch { return false; } });
   document.querySelector("#sourcesSection").hidden = !validSources.length;
   sourceList.innerHTML = validSources.map(source => `<li><a href="${detailEscape(source.url)}" target="_blank" rel="noopener noreferrer">${detailEscape(source.title || source.url)} ↗</a></li>`).join("");
 

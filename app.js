@@ -3,6 +3,11 @@ const builtInArticles = window.RUANGINFO_ARTICLES || [];
 const sourceMap = window.RUANGINFO_SOURCES || {};
 const validCategories = new Set(["Teknologi", "Bisnis", "Pendidikan", "Sains", "Gaya Hidup"]);
 const validCovers = new Set(["tech", "business", "education", "science", "lifestyle", "environment", "culture"]);
+const validAvatarColors = new Set(["dcebcf", "f4dfc5", "d6e5f0", "e5ddf1", "f5ded4", "d5ead7", "f1ddca"]);
+function avatarColorClass(value) {
+  const color = String(value || "").replace(/^#/, "").toLowerCase();
+  return `avatar-color-${validAvatarColors.has(color) ? color : "dcebcf"}`;
+}
 function normalizeArticle(article) {
   if (!article || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(article.id || "")) || !validCategories.has(article.category)) return null;
   const avatar = /^#[\da-f]{6}$/i.test(String(article.avatar || "")) ? article.avatar : "#dcebcf";
@@ -38,7 +43,7 @@ function coverArt(type) {
 function articleCoverMarkup(article) {
   try {
     const url = new URL(article.coverUrl);
-    if (url.protocol === "https:") return `<img class="cover-image" src="${escapeHtml(url.href)}" alt="${escapeHtml(article.title)}" loading="lazy" />`;
+    if (window.RuangInfoCloud?.isSafeCoverUrl(url.href)) return `<img class="cover-image" src="${escapeHtml(url.href)}" alt="${escapeHtml(article.title)}" loading="lazy" />`;
   } catch {}
   return coverArt(article.cover);
 }
@@ -68,7 +73,7 @@ function articleMarkup(article) {
   const isSaved = savedIds.includes(article.id);
   return `<article class="article-card" tabindex="0" role="button" data-article="${escapeHtml(article.id)}" aria-label="Baca ${escapeHtml(article.title)}">
     <div class="article-cover">${articleCoverMarkup(article)}<span class="cover-tag">${escapeHtml(article.category)}</span><button class="bookmark-button${isSaved ? " is-saved" : ""}" data-save="${escapeHtml(article.id)}" aria-label="${isSaved ? "Hapus dari" : "Simpan ke"} bacaan tersimpan" aria-pressed="${isSaved}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11v16l-5.5-3.8-5.5 3.8z"></path></svg></button></div>
-    <div class="article-info"><div class="article-meta"><span class="meta-category">${escapeHtml(article.category)}</span><span class="meta-separator"></span><span>${article.minutes} menit baca</span><span class="meta-separator"></span><span>${escapeHtml(article.date)}</span></div><h3>${escapeHtml(article.title)}</h3><p class="article-excerpt">${escapeHtml(article.excerpt)}</p><div class="article-footer"><span class="author"><span class="author-avatar" style="background:${article.avatar}">${escapeHtml(article.initials)}</span>${escapeHtml(article.author)}</span><span class="article-reads">${article.reads.toLocaleString("id-ID")} dibaca</span></div></div>
+    <div class="article-info"><div class="article-meta"><span class="meta-category">${escapeHtml(article.category)}</span><span class="meta-separator"></span><span>${article.minutes} menit baca</span><span class="meta-separator"></span><span>${escapeHtml(article.date)}</span></div><h3>${escapeHtml(article.title)}</h3><p class="article-excerpt">${escapeHtml(article.excerpt)}</p><div class="article-footer"><span class="author"><span class="author-avatar ${avatarColorClass(article.avatar)}">${escapeHtml(article.initials)}</span>${escapeHtml(article.author)}</span><span class="article-reads">${article.reads.toLocaleString("id-ID")} dibaca</span></div></div>
   </article>`;
 }
 function renderTrending() {
@@ -136,19 +141,19 @@ function openArticle(id) {
   document.querySelector("#modalMeta").textContent = `${article.category.toLocaleUpperCase("id-ID")}  ·  ${article.minutes} MENIT BACA  ·  ${article.date}`;
   document.querySelector("#modalTitle").textContent = article.title;
   document.querySelector("#modalDeck").textContent = article.deck;
-  document.querySelector("#modalByline").innerHTML = `<span class="author-avatar" style="background:${article.avatar}">${escapeHtml(article.initials)}</span><span>${escapeHtml(article.author)} · RuangInfo</span>`;
+  document.querySelector("#modalByline").innerHTML = `<span class="author-avatar ${avatarColorClass(article.avatar)}">${escapeHtml(article.initials)}</span><span>${escapeHtml(article.author)} · RuangInfo</span>`;
   document.querySelector("#modalBody").innerHTML = article.body.map(paragraph => {
     const heading = paragraph.match(/^<h3>([\s\S]*?)<\/h3>$/i);
     return heading ? `<h3>${escapeHtml(heading[1])}</h3>` : `<p>${escapeHtml(paragraph)}</p>`;
   }).join("");
   updateModalSaveButton();
   modal.hidden = false;
-  document.body.style.overflow = "hidden";
+  document.body.classList.add("modal-open");
   document.querySelector("#closeModal").focus();
 }
 function closeArticle() {
   document.querySelector("#articleModal").hidden = true;
-  document.body.style.overflow = "";
+  document.body.classList.remove("modal-open");
   state.activeArticle = null;
 }
 function updateModalSaveButton() {

@@ -14,10 +14,21 @@ let toastHandle;
 function validArticleRecord(item) {
   if (!item || typeof item.id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id) || item.id.length > 80) return false;
   if (typeof item.title !== "string" || !item.title.trim() || item.title.length > 120 || !validCategories.has(item.category) || !validCovers.has(item.cover)) return false;
-  if (item.coverUrl) { try { if (new URL(item.coverUrl).protocol !== "https:") return false; } catch { return false; } }
-  if (!Number.isInteger(Number(item.minutes)) || Number(item.minutes) < 1 || Number(item.minutes) > 60 || !Array.isArray(item.body) || item.body.some(part => typeof part !== "string" || part.length > 20000)) return false;
-  if (!Array.isArray(item.sources || [])) return false;
-  return (item.sources || []).every(source => { try { return typeof source.title === "string" && source.title.length <= 300 && new URL(source.url).protocol === "https:"; } catch { return false; } });
+  if (item.coverUrl && !window.RuangInfoCloud?.isSafeCoverUrl(item.coverUrl)) return false;
+  if (typeof item.author !== "string" || item.author.length > 100 || typeof item.initials !== "string" || item.initials.length > 8) return false;
+  if (typeof item.excerpt !== "string" || item.excerpt.length > 220 || typeof item.deck !== "string" || item.deck.length > 1000) return false;
+  if (item.avatar && !/^#[\da-f]{6}$/i.test(item.avatar)) return false;
+  if (!Number.isInteger(Number(item.minutes)) || Number(item.minutes) < 1 || Number(item.minutes) > 60 || !Array.isArray(item.body) || item.body.length > 100) return false;
+  if (item.body.some(part => typeof part !== "string" || part.length > 10000) || item.body.reduce((total, part) => total + part.length, 0) > 100000) return false;
+  if (!Array.isArray(item.sources || []) || (item.sources || []).length > 25) return false;
+  if (item.is_published !== undefined && typeof item.is_published !== "boolean") return false;
+  return (item.sources || []).every(source => {
+    try {
+      const url = new URL(source.url);
+      return typeof source.title === "string" && source.title.length <= 300 && source.url.length <= 2048
+        && url.protocol === "https:" && !url.username && !url.password;
+    } catch { return false; }
+  });
 }
 function readManagedArticles() {
   try {
@@ -41,7 +52,9 @@ function setCoverUploadPreview(url, status = "") {
   if (url) {
     try {
       const parsed = new URL(url);
-      if (parsed.protocol !== "https:" && parsed.protocol !== "blob:") url = "";
+      if (parsed.protocol === "blob:") {
+        if (!coverPreviewObjectUrl || parsed.href !== coverPreviewObjectUrl) url = "";
+      } else if (!window.RuangInfoCloud?.isSafeCoverUrl(parsed.href)) url = "";
     } catch { url = ""; }
   }
   preview.hidden = !url;
@@ -57,7 +70,8 @@ function editorCoverMarkup(item) {
   const candidate = coverPreviewObjectUrl || item.coverUrl || "";
   try {
     const url = new URL(candidate);
-    if (url.protocol === "https:" || url.protocol === "blob:") return `<img class="cover-image" src="${escapeAdmin(url.href)}" alt="${escapeAdmin(item.title)}" />`;
+    const safeBlob = url.protocol === "blob:" && Boolean(coverPreviewObjectUrl) && url.href === coverPreviewObjectUrl;
+    if (safeBlob || window.RuangInfoCloud?.isSafeCoverUrl(url.href)) return `<img class="cover-image" src="${escapeAdmin(url.href)}" alt="${escapeAdmin(item.title)}" />`;
   } catch {}
   return `<div class="cover-art cover-${escapeAdmin(item.cover)}" aria-hidden="true"></div>`;
 }
@@ -160,7 +174,9 @@ function readForm() {
   const dateValue = old?.dateValue || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const date = old?.date || new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(now);
   const isPublished = document.querySelector("#fieldPublished").value === "true";
-  return { id, title, category: document.querySelector("#fieldCategory").value, cover: document.querySelector("#fieldCover").value, coverUrl: selectedCoverUrl, date, dateValue, minutes: Number(document.querySelector("#fieldMinutes").value), reads: old?.reads || 0, author: document.querySelector("#fieldAuthor").value.trim(), initials: document.querySelector("#fieldAuthor").value.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() || "").join(""), avatar: old?.avatar || "#dcebcf", excerpt: document.querySelector("#fieldExcerpt").value.trim(), deck: document.querySelector("#fieldDeck").value.trim(), body: editorToBody(document.querySelector("#fieldBody").value), sources, is_published: isPublished, published_at: isPublished ? (old?.is_published && old.published_at ? old.published_at : now.toISOString()) : null };
+  const article = { id, title, category: document.querySelector("#fieldCategory").value, cover: document.querySelector("#fieldCover").value, coverUrl: selectedCoverUrl, date, dateValue, minutes: Number(document.querySelector("#fieldMinutes").value), reads: old?.reads || 0, author: document.querySelector("#fieldAuthor").value.trim(), initials: document.querySelector("#fieldAuthor").value.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() || "").join(""), avatar: old?.avatar || "#dcebcf", excerpt: document.querySelector("#fieldExcerpt").value.trim(), deck: document.querySelector("#fieldDeck").value.trim(), body: editorToBody(document.querySelector("#fieldBody").value), sources, is_published: isPublished, published_at: isPublished ? (old?.is_published && old.published_at ? old.published_at : now.toISOString()) : null };
+  if (!validArticleRecord(article)) throw new Error("Artikel melebihi batas atau memuat data yang tidak valid. Periksa panjang isi, sumber HTTPS, ID, dan foto sampul.");
+  return article;
 }
 async function saveForm(event) {
   event.preventDefault();
@@ -270,8 +286,9 @@ document.querySelector("#importFile").addEventListener("change", async event => 
   const file = event.target.files?.[0];
   if (!file) return;
   try {
+    if (file.size > 2 * 1024 * 1024) throw new Error("Berkas impor maksimal 2 MB.");
     const parsed = JSON.parse(await file.text());
-    if (!Array.isArray(parsed) || parsed.some(item => !validArticleRecord({ ...item, sources: item.sources || referenceMap[item.id] || [] }))) throw new Error("Format artikel tidak valid. Periksa ID, kategori, waktu baca, isi, dan sumber HTTPS.");
+    if (!Array.isArray(parsed) || parsed.length > 100 || parsed.some(item => !validArticleRecord({ ...item, sources: item.sources || referenceMap[item.id] || [] }))) throw new Error("Format artikel tidak valid atau melebihi batas 100 artikel. Periksa isi, panjang teks, kategori, URL, dan ukuran berkas.");
     const ids = parsed.map(item => item.id);
     if (new Set(ids).size !== ids.length) throw new Error("Ada ID artikel yang duplikat.");
     managedArticles = parsed.map(item => ({ ...item, is_published: item.is_published !== false, sources: item.sources || referenceMap[item.id] || [] }));

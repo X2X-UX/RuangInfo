@@ -1146,6 +1146,13 @@ button {
   color:#355342;
   background:#d7e8cb
 }
+.avatar-color-dcebcf { background:#dcebcf }
+.avatar-color-f4dfc5 { background:#f4dfc5 }
+.avatar-color-d6e5f0 { background:#d6e5f0 }
+.avatar-color-e5ddf1 { background:#e5ddf1 }
+.avatar-color-f5ded4 { background:#f5ded4 }
+.avatar-color-d5ead7 { background:#d5ead7 }
+.avatar-color-f1ddca { background:#f1ddca }
 .article-reads {
   font-size:9px;
   color:#89918d
@@ -2144,4 +2151,10 @@ body.dark {
 }
 .dark .install-button {
   color:#1e2b22
+}
+.frame-blocked {
+  display:none !important
+}
+body.modal-open {
+  overflow:hidden
 }

@@ -26,8 +26,10 @@ Lihat [`supabase/README.md`](supabase/README.md) untuk menerapkan skema, memuat 
 
 ## Keamanan
 
-- Halaman membatasi sumber skrip, koneksi, font, dan gambar melalui Content Security Policy.
+- Halaman membatasi sumber skrip, koneksi, font, dan gambar melalui Content Security Policy; gaya inline tidak diizinkan.
+- Header server menolak framing dan mengisolasi konteks jendela; `frame-guard.js` memberi perlindungan clickjacking tambahan pada hosting statis yang tidak menyediakan header keamanan.
 - Kebijakan RLS Supabase membatasi draf serta perubahan konten kepada akun dengan `app_metadata.role = admin`; bookmark hanya dapat diakses pemiliknya.
 - Bucket sampul dapat dibaca publik untuk menampilkan gambar, sedangkan upload dan perubahan hanya diizinkan untuk admin.
+- URL sampul divalidasi agar hanya berasal dari bucket sampul proyek. Upload memeriksa ukuran dan signature berkas, dan impor artikel dibatasi ukuran serta jumlahnya.
 - `supabase-config.js` hanya berisi publishable key. Secret key hanya digunakan lewat skrip PowerShell lokal dan tidak boleh dimasukkan ke website atau Git.
 - Server preview hanya mendengarkan `127.0.0.1` dan mengirim header keamanan dasar. Gunakan HTTPS saat menerbitkan situs.
